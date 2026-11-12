@@ -1,4 +1,6 @@
+
 import numpy as np
+import scipy
 import math
 import matplotlib.pyplot as plt
 from scipy import special, integrate
@@ -137,12 +139,50 @@ x = np.linspace(a, b, num_punts)
 w = calcula_pesos(a, b, x)
 
 I1_aprox = sum(w*f(x))
-I1_exacte = np.sqrt(np.pi) * special.erf(1)
-error_I1 = np.abs(I1_exacte - I1_aprox)
+I1_exacte_1 = np.sqrt(np.pi) * special.erf(1)
+I1_exacte_2 = integrate.quad(f, a, b)
+error_I1_1 = np.abs(I1_exacte_1 - I1_aprox)
+error_I1_2 = np.abs(I1_exacte_2[0] - I1_aprox)
 
 print("--- EXERCICI 2 ---")
 print(f"Punts triats: {x}")
 print(f"Pesos calculats: {w}")
 print(f"I1 aproximada: {I1_aprox:.10f}")
-print(f"I1 exacta:     {I1_exacte:.10f}")
-print(f"Error absolut: {error_I1:.2e}")
+print(f"I1 exacta:     {I1_exacte_1:.10f}")
+print(f"Error absolut: {error_I1_1:.2e}")
+print(f"I1 amb aproximació numèrica molt precissa: {I1_exacte_2[0]:.10f}")
+print(f"Error absolut amb aproximació numèrica molt precissa: {error_I1_2:.2e}")
+
+#apartat b
+
+error_1 = []
+error_2 = []
+eix_x = (range(1, 15))
+log_eix_x = np.log10(eix_x)
+
+for i in range(1, 15):
+    num_punts = i
+    
+    x = np.linspace(a, b, num_punts)
+    w = calcula_pesos(a, b, x)
+    
+    I1_aprox = sum(w*f(x))
+    
+    I1_exacte_1 = np.sqrt(np.pi) * special.erf(1)
+    I1_exacte_2 = integrate.quad(f, a, b)
+    error_I1_1 = np.abs(I1_exacte_1 - I1_aprox)
+    error_I1_2 = np.abs(I1_exacte_2[0] - I1_aprox)
+    
+    error_1.append(np.log10(error_I1_1))
+    error_2.append(np.log10(error_I1_2))
+
+plt.figure()
+plt.plot(log_eix_x, error_1, 'o-', label='Error Newton-Cotes')   
+plt.plot(log_eix_x, error_2, 'o-', label='Error Newton-Cotes')               
+plt.xlabel("log(nombre de punts)")                                           
+plt.ylabel("log(Error absolut)")                                                      
+plt.title("Convergència de Newton-Cotes per $f(x) = e^{-x^2}$")
+plt.grid(True, which="both", ls="--")
+plt.tight_layout()    
+plt.legend()
+plt.show()

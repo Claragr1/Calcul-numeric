@@ -1,4 +1,3 @@
-
 import numpy as np
 import scipy
 import math
@@ -133,6 +132,7 @@ def f(x):
 
 a, b = -1, 1
 
+#si num_punts = 5, aleshores n = 4.
 num_punts = 5
 
 x = np.linspace(a, b, num_punts)
@@ -148,20 +148,20 @@ print("--- EXERCICI 2 ---")
 print(f"Punts triats: {x}")
 print(f"Pesos calculats: {w}")
 print(f"I1 aproximada: {I1_aprox:.10f}")
-print(f"I1 exacta:     {I1_exacte_1:.10f}")
-print(f"Error absolut: {error_I1_1:.2e}")
+print(f"I1 exacta: {I1_exacte_1:.10f}")
 print(f"I1 amb aproximació numèrica molt precissa: {I1_exacte_2[0]:.10f}")
+print(f"Error absolut: {error_I1_1:.2e}")
 print(f"Error absolut amb aproximació numèrica molt precissa: {error_I1_2:.2e}")
 
 #apartat b
 
-error_1 = []
-error_2 = []
-eix_x = (range(1, 15))
-log_eix_x = np.log10(eix_x)
+#Rang de n (grau del polinomi)
+llista_n = (range(1, 15))
+llista_num_punts = [n + 1 for n in llista_n]
+errors = []
 
-for i in range(1, 15):
-    num_punts = i
+for i in llista_n:
+    num_punts = i + 1
     
     x = np.linspace(a, b, num_punts)
     w = calcula_pesos(a, b, x)
@@ -169,20 +169,72 @@ for i in range(1, 15):
     I1_aprox = sum(w*f(x))
     
     I1_exacte_1 = np.sqrt(np.pi) * special.erf(1)
-    I1_exacte_2 = integrate.quad(f, a, b)
     error_I1_1 = np.abs(I1_exacte_1 - I1_aprox)
-    error_I1_2 = np.abs(I1_exacte_2[0] - I1_aprox)
-    
-    error_1.append(np.log10(error_I1_1))
-    error_2.append(np.log10(error_I1_2))
+    errors.append(error_I1_1)
 
+log_num_punts = np.log(llista_num_punts)                                              
+log_errors = np.log(errors) 
 plt.figure()
-plt.plot(log_eix_x, error_1, 'o-', label='Error Newton-Cotes')   
-plt.plot(log_eix_x, error_2, 'o-', label='Error Newton-Cotes')               
-plt.xlabel("log(nombre de punts)")                                           
+plt.plot(log_num_punts, log_errors, 'o-', label='Error Newton-Cotes')                 
+plt.xlabel("log(Nombre de punts, $N=n+1$)")                                           
 plt.ylabel("log(Error absolut)")                                                      
-plt.title("Convergència de Newton-Cotes per $f(x) = e^{-x^2}$")
+plt.title("Convergència de Newton-Cotes per $f(x) = e^{-x^2}$")  
+plt.xticks(log_num_punts, labels=[f"N={N}" for N in llista_num_punts], rotation=45, ha='right')  
 plt.grid(True, which="both", ls="--")
 plt.tight_layout()    
 plt.legend()
 plt.show()
+
+# S'estudia la convergència augmentant el grau del polinomi d'interpolació de 
+# forma equivalent a utilitzar des de N = 2 fins a N = 15 punts (n = 1, ..., 14). 
+# Sí que s'observa el comportament esperat. Atès que f_1(x) = e^{-x^2} és una 
+# funció analítica i molt suau, l'error disminueix de manera exponencial fins a 
+# xocar amb la precisió límit del processador (~ 10^{-16}).
+
+#Tasca 3
+
+def f(x):
+    return 1/(1 + 16*x**2)
+
+a, b = -1, 1
+
+#Rang de n (grau del polinomi)
+llista_n = (range(1, 15))
+llista_num_punts = [n + 1 for n in llista_n]
+errors = []
+I1_exacte = 0.5 * math.atan(4)
+
+for i in llista_n:
+    num_punts = i + 1
+    
+    x = np.linspace(a, b, num_punts)
+    w = calcula_pesos(a, b, x)
+    
+    I1_aprox = sum(w*f(x))
+    
+    error_I1 = np.abs(I1_exacte - I1_aprox)
+    errors.append(error_I1)
+
+log_num_punts = np.log(llista_num_punts)                                              
+log_errors = np.log(errors) 
+plt.figure()
+plt.plot(log_num_punts, log_errors, 'o-', label='Error Newton-Cotes')                 
+plt.xlabel("log(Nombre de punts, $N=n+1$)")                                           
+plt.ylabel("log(Error absolut)")                                                      
+plt.title("Convergència de Newton-Cotes per $f(x) = e^{-x^2}$")  
+plt.xticks(log_num_punts, labels=[f"N={N}" for N in llista_num_punts], rotation=45, ha='right')  
+plt.grid(True, which="both", ls="--")
+plt.tight_layout()    
+plt.legend()
+plt.show()
+
+# No s'observa el mateix comportament. L'error disminueix lleugerament al 
+# principi, però a partir d'uns 8 punts, començarà a créixer de manera 
+# descontrolada (divergeix).
+
+# No té sentit augmentar el nombre de punts. Això passa a causa del fenomen de 
+# Runge. La funció f_2(x) té pols en el pla complex molt a prop de l'interval 
+# d'integració (x = +- i/4). Quan s'intenta interpolar amb un polinomi d'alt 
+# grau usant nodes equiespaiats, aquest comença a oscil·lar violentament prop 
+# dels extrems de l'interval, fent que els pesos alternin valors positius i 
+# negatius molt grans i es perdi tota la precisió. 

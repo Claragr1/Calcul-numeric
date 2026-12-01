@@ -150,8 +150,8 @@ print(f"Pesos calculats: {w}")
 print(f"I1 aproximada: {I1_aprox:.10f}")
 print(f"I1 exacta: {I1_exacte_1:.10f}")
 print(f"I1 amb aproximació numèrica molt precissa: {I1_exacte_2[0]:.10f}")
-print(f"Error absolut: {error_I1_1:.2e}")
-print(f"Error absolut amb aproximació numèrica molt precissa: {error_I1_2:.2e}")
+print(f"Error de Newton Cotes I1 amb 5 punts: {error_I1_1:.2e}")
+print(f"Error de Newton Cotes I1 amb aproximació numèrica molt precissa amb 5 punts: {error_I1_2:.2e}")
 
 #apartat b
 
@@ -193,16 +193,17 @@ plt.show()
 
 #Tasca 3
 
-def f(x):
-    return 1/(1 + 16*x**2)
+print()
+print("--- EXERCICI 3 ---")
 
-a, b = -1, 1
+def q(x):
+    return 1/(1 + 16*x**2)
 
 #Rang de n (grau del polinomi)
 llista_n = (range(1, 15))
 llista_num_punts = [n + 1 for n in llista_n]
 errors = []
-I1_exacte = 0.5 * math.atan(4)
+I2_exacte = 0.5 * math.atan(4)
 
 for i in llista_n:
     num_punts = i + 1
@@ -210,10 +211,12 @@ for i in llista_n:
     x = np.linspace(a, b, num_punts)
     w = calcula_pesos(a, b, x)
     
-    I1_aprox = sum(w*f(x))
+    I2_aprox = sum(w*q(x))
     
-    error_I1 = np.abs(I1_exacte - I1_aprox)
-    errors.append(error_I1)
+    error_I2 = np.abs(I2_exacte - I2_aprox)
+    if (num_punts == 5):
+        print("Error de Newton Cotes I2 amb 5 punts =", error_I2)
+    errors.append(error_I2)
 
 log_num_punts = np.log(llista_num_punts)                                              
 log_errors = np.log(errors) 
@@ -238,3 +241,79 @@ plt.show()
 # grau usant nodes equiespaiats, aquest comença a oscil·lar violentament prop 
 # dels extrems de l'interval, fent que els pesos alternin valors positius i 
 # negatius molt grans i es perdi tota la precisió. 
+
+#Tasca 4
+
+#Calculem els 5 punts i els 5 pessos amb la funció anterior
+z, w = quadraturaGauss(5)
+I1_aprox_Gauss = sum(w*f(z))
+I2_aprox_Gauss = sum(w*q(z))
+
+print()
+print("--- EXERCICI 4 ---")
+print ("Error de Gauss I1 amb 5 punts =", np.abs(I1_exacte_1 - I1_aprox_Gauss))
+print ("Error de Gauss I2 amb 5 punts =", np.abs(I2_exacte - I2_aprox_Gauss))
+
+'''                                                                                   
+S'obté un error més petit?                                                            
+• Per a I1 (Gaussiana): SÍ. I de manera espectacular.                                 
+L'error de Gauss és unes 300 vegades més petit que el de Newton-Cotes.                
+Això és el que s'espera per a una funció "bona" i suau.                               
+• Per a I2 (Runge): NO! l'error de Gauss és lleugerament més gran que el de Newton-Cotes.                                                                                   
+                                                                                      
+Encara que la teoria diu que la quadratura de Gauss-Legendre és "superior",           
+això no vol dir que per a qualsevol funció i qualsevol nombre de punts n              
+l'error sigui sempre més petit.                                                       
+                                                                                      
+Perquè ha passat això?                                                                
+Això és una CASUALITAT (un fluke) per a n = 5                                         
+I2 és difícil d'integrar i la subestimació de Newton-Cotes                            
+està una mica més a prop del valor real que la sobreestimació de Gauss.               
+                                                                                      
+No podem assegurar que Gauss sigui millor per a cada específic,                       
+però sí podem assegurar que és un mètode estable i convergent,                        
+mentre que Newton-Cotes amb punts equiespaiats no ho és.                              
+El nostre segon resultat és una excepció fantàstica que demostra aquest matís.        
+''' 
+
+#Tasca 5
+
+#Rang de n (grau del polinomi)
+llista_n = (range(1, 15))
+llista_num_punts = [n + 1 for n in llista_n]
+errors_gauss = []
+errors_newton_cotes = []
+I1_exacte = np.sqrt(np.pi) * special.erf(1)
+
+for i in llista_n:
+    num_punts = i + 1
+    
+    x = np.linspace(a, b, num_punts)
+    w1 = calcula_pesos(a, b, x)
+    
+    I1_aprox = sum(w1*f(x))
+    
+    error_I1 = np.abs(I1_exacte - I1_aprox)
+    errors_newton_cotes.append(error_I1)
+    
+    z, w2 = quadraturaGauss(num_punts)
+    
+    I1_aprox = sum(w2*f(z))
+    
+    error_I1 = np.abs(I1_exacte - I1_aprox)
+    errors_gauss.append(error_I1)
+
+log_num_punts = np.log(llista_num_punts)                                              
+log_errors_nc = np.log(errors_newton_cotes)
+log_errors_gauss = np.log(errors_gauss)
+plt.figure()
+plt.plot(log_num_punts, log_errors_nc, 'o-', label='Error Newton-Cotes') 
+plt.plot(log_num_punts, log_errors_gauss, 'o-', label='Error Gauss')                
+plt.xlabel("log(Nombre de punts, $N=n+1$)")                                           
+plt.ylabel("log(Error absolut)")                                                      
+plt.title("Convergència de Newton-Cotes per $f(x) = e^{-x^2}$")  
+plt.xticks(log_num_punts, labels=[f"N={N}" for N in llista_num_punts], rotation=45, ha='right')  
+plt.grid(True, which="both", ls="--")
+plt.tight_layout()    
+plt.legend()
+plt.show()

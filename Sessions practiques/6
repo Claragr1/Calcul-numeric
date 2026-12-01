@@ -1,0 +1,28 @@
+import numpy as np
+import matplotlib.pyplot as plt
+import scipy.special as special
+import math
+
+#Tasca 1
+
+def TrapeziCompost(f, a, b, m):
+    h = (b - a)/m
+    sum = 0
+    x_nodes = np.linspace(a, b, m + 1)
+    for i in range (1, m):
+        sum += f(x_nodes[i])
+    return (f(a) + 2*sum + f(b))*(h/2)
+
+#Tasca 2
+
+def SimpsonCompost(f, a, b, m):
+    h = (b - a)/(2*m)
+    sum = 0
+    x_nodes = np.linspace(a, b, 2*m + 1)
+    for i in range(1, m + 1):
+        sum += f(x_nodes[2*i - 2])
+        sum += 4*f(x_nodes[2*i - 1])
+        sum += f(x_nodes[2*i])
+    return (h/3)*sum
+
+#Tasca 3

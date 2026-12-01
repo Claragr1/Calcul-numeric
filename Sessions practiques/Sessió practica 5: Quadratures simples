@@ -317,3 +317,59 @@ plt.grid(True, which="both", ls="--")
 plt.tight_layout()    
 plt.legend()
 plt.show()
+
+# Es comparen en una mateixa gràfica logarítmica els errors de Newton-Cotes i 
+# de Gauss-Legendre per a la integral I1 (e^{-x^2}). S'observa que ambdós 
+# mètodes aconsegueixen convergir amb èxit, però el pendent de Gauss és molt més 
+# pronunciat, cosa que significa que requereix gairebé la meitat de punts 
+# d'avaluació que Newton-Cotes per arribar a la precisió límit de la màquina.
+
+#Tasca 6
+
+#Rang de n (grau del polinomi)
+llista_n = (range(1, 15))
+llista_num_punts = [n + 1 for n in llista_n]
+errors_gauss = []
+errors_newton_cotes = []
+I2_exacte = 0.5 * math.atan(4)
+
+for i in llista_n:
+    num_punts = i + 1
+    
+    x = np.linspace(a, b, num_punts)
+    w1 = calcula_pesos(a, b, x)
+    
+    I2_aprox = sum(w1*q(x))
+    
+    error_I2 = np.abs(I2_exacte - I2_aprox)
+    errors_newton_cotes.append(error_I2)
+    
+    z, w2 = quadraturaGauss(num_punts)
+    
+    I2_aprox = sum(w2*q(z))
+    
+    error_I2 = np.abs(I2_exacte - I2_aprox)
+    errors_gauss.append(error_I2)
+
+log_num_punts = np.log(llista_num_punts)                                              
+log_errors_nc = np.log(errors_newton_cotes)
+log_errors_gauss = np.log(errors_gauss)
+plt.figure()
+plt.plot(log_num_punts, log_errors_nc, 'o-', label='Error Newton-Cotes') 
+plt.plot(log_num_punts, log_errors_gauss, 'o-', label='Error Gauss')                
+plt.xlabel("log(Nombre de punts, $N=n+1$)")                                           
+plt.ylabel("log(Error absolut)")                                                      
+plt.title("Convergència de Newton-Cotes per $f(x) = e^{-x^2}$")  
+plt.xticks(log_num_punts, labels=[f"N={N}" for N in llista_num_punts], rotation=45, ha='right')  
+plt.grid(True, which="both", ls="--")
+plt.tight_layout()    
+plt.legend()
+plt.show()                                                                              
+
+# Es fa la mateixa comparativa gràfica per a la integral I2. El contrast és 
+# absolut: la línia de Newton-Cotes puja linealment cap amunt en l'escala 
+# logarítmica (divergència exponencial per culpa de Runge), mentre que la 
+# quadratura de Gauss no pateix aquest problema i disminueix harmònicament fins 
+# a l'error zero (10^{-16}). Això passa perquè els punts de Gauss es concentren 
+# de forma natural cap als extrems de l'interval [-1, 1], evitant les oscil·lacions 
+# d'interpolació.

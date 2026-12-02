@@ -28,7 +28,7 @@ def f(x):
     return np.sin(np.exp(2*x))
 
 I_exacte = scipy.integrate.quad(f,0,2)
-m = [4, 8, 16, 32]
+m = np.array([4, 8, 16, 32])
 a, b = 0, 2
 
 err_trap, err_simp = [], []
@@ -45,11 +45,59 @@ plt.plot(log_num_punts, log_err_trap, 'o-', label='Error Trapezi Compost')
 plt.plot(log_num_punts, log_err_simp, 'o-', label='Error Simpson Compost')               
 plt.xlabel("log10(intervals)")                                           
 plt.ylabel("log10(Error)")                                                      
-plt.title("Evolució de l'error (escala log-log) per I")
+plt.title("Evolució de l'error (escala log-log) per $I = \int_{0}^{2} \sin(e^{2x}) dx$")
 plt.xticks(np.log10(m), labels=[f"m={N}" for N in m], rotation=45, ha='right')
 plt.grid(True, which="both", ls="--")
 plt.tight_layout()    
 plt.legend()
 plt.show()
 
+
+evals_trapezi = m + 1
+log_evals_trapezi = np.log10(evals_trapezi)
+
+evals_simpson = 2 * m + 1
+log_evals_simpson = np.log10(evals_simpson)
+
+all_evals = np.sort(np.unique(np.concatenate((evals_trapezi, evals_simpson))))
+log_all_evals = np.log10(all_evals)
+
+plt.figure()
+plt.plot(log_evals_trapezi, log_err_trap, 'o-', label='Error Trapezi Compost', color='tab:blue')
+plt.plot(log_evals_simpson, log_err_simp, 's-', label='Error Simpson Compost', color='tab:orange') # 's' per a marcador quadrat
+plt.xlabel("log10(Nombre d'avaluacions)")
+plt.ylabel("log10(Error absolut)")
+plt.title(r"Comparativa de Convergència per $I = \int_{0}^{2} \sin(e^{2x}) dx$")
+plt.xticks(log_all_evals, labels=[f"{N}" for N in all_evals], rotation=45, ha='right')
+plt.grid(True, which="both", ls="--")
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+print("-------TASCA 1-------")
+print('Valor exacte de la integral :', I_exacte[0])
+for i in m:
+    aproxT = TrapeziCompost(f, a, b, i)
+    aproxS = SimpsonCompost(f, a, b, i)
+    print(f'Valor aproximat (Trapezoide) amb {i} intervals:', aproxT)
+    print(f'Valor aproximat (Simpson) amb {i} intervals:', aproxS)
+
 #Tasca 2
+
+m1 = 2
+m2 = 2
+
+while (np.abs(I_exacte[0] - TrapeziCompost(f, a, b, m1)) > 0.5e-6):
+    m1 += 1
+    
+while (np.abs(I_exacte[0] - SimpsonCompost(f, a, b, m2)) > 0.5e-6):
+    m2 += 1
+
+print("-------TASCA 2-------")
+errTrap = np.abs(I_exacte[0] - TrapeziCompost(f, a, b, m1))
+errSimp = np.abs(I_exacte[0] - SimpsonCompost(f, a, b, m2))
+print("Error (Trapezi) amb", m1, "intervals:", errTrap)
+print("Error (Simpson) amb", m2, "intervals:", errSimp)
+
+#Tasca 3
+

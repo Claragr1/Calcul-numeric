@@ -93,6 +93,7 @@ while (np.abs(I_exacte[0] - TrapeziCompost(f, a, b, m1)) > 0.5e-6):
 while (np.abs(I_exacte[0] - SimpsonCompost(f, a, b, m2)) > 0.5e-6):
     m2 += 1
 
+print()
 print("-------TASCA 2-------")
 errTrap = np.abs(I_exacte[0] - TrapeziCompost(f, a, b, m1))
 errSimp = np.abs(I_exacte[0] - SimpsonCompost(f, a, b, m2))
@@ -100,4 +101,33 @@ print("Error (Trapezi) amb", m1, "intervals:", errTrap)
 print("Error (Simpson) amb", m2, "intervals:", errSimp)
 
 #Tasca 3
+
+def SimpsonSimple(f, a, b):
+    h = (b - a)/2
+    c = (b + a)/2
+    return (h/3)*(f(a) + 4*f(c) + f(b))
+
+def SimpsonAdaptativa(f, a, b, epsilon):
+    c = (b + a)/2
+    S_ab = SimpsonSimple(f, a, b)
+    S_ac = SimpsonSimple(f, a, c)
+    S_cb = SimpsonSimple(f, c, b)
+    E_ab = np.abs(S_ab - (S_ac + S_cb))
+    if (E_ab < epsilon*(b - a)):
+        return S_ab
+    return SimpsonAdaptativa(f, a, c, epsilon) + SimpsonAdaptativa(f, c, b, epsilon)
+    
+#Tasca 4
+
+aprox_1 = SimpsonAdaptativa(f, a, b, 1e-3)
+aprox_2 = SimpsonAdaptativa(f, a, b, 1e-6)
+
+print()
+print("-------TASCA 4-------")
+print("Aproximació amb Simpson adaptatiu amb error < 10^-3:", aprox_1)
+print("Error absolut amb Simpson adaptatiu", np.abs(I_exacte[0] - aprox_1))
+print("Aproximació amb Simpson adaptatiu amb error < 10^-6:", aprox_2)
+print("Error absolut amb Simpson adaptatiu", np.abs(I_exacte[0] - aprox_2))
+
+#Tasca 5
 

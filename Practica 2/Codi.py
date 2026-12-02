@@ -1,8 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
-import scipy.special as special
 import scipy.integrate
-import math
 
 #Tasca 1
 
@@ -84,8 +82,8 @@ for i in m:
 
 #Tasca 2
 
-m1 = 2
-m2 = 2
+m1 = 33
+m2 = 33
 
 while (np.abs(I_exacte[0] - TrapeziCompost(f, a, b, m1)) > 0.5e-6):
     m1 += 1
@@ -129,5 +127,64 @@ print("Error absolut amb Simpson adaptatiu", np.abs(I_exacte[0] - aprox_1))
 print("Aproximació amb Simpson adaptatiu amb error < 10^-6:", aprox_2)
 print("Error absolut amb Simpson adaptatiu", np.abs(I_exacte[0] - aprox_2))
 
-#Tasca 5
+#Tasca 5 i 6
+
+abscisses = []
+def SimpsonAdaptativaModificat(f, a, b, epsilon):
+    c = (b + a)/2
+    
+    S_ab = SimpsonSimple(f, a, b)
+    S_ac = SimpsonSimple(f, a, c)
+    S_cb = SimpsonSimple(f, c, b)
+    
+    E_ab = np.abs(S_ab - (S_ac + S_cb))
+    
+    if (E_ab < epsilon*(b - a)):
+        abscisses.append(a)
+        return S_ab
+    return SimpsonAdaptativaModificat(f, a, c, epsilon) + SimpsonAdaptativaModificat(f, c, b, epsilon)
+
+#Dibuixem la funció original
+
+x = np.linspace(a, b, 500)
+y = f(x)
+
+plt.figure()
+plt.plot(x, y, label=r'$f(x) = \sin(e^{2x})$', color='tab:blue')
+plt.title(r"Gràfica de $f(x) = \sin(e^{2x})$ en l'interval $[0, 2]$")
+plt.xlabel('$x$')
+plt.ylabel('$f(x)$')
+plt.axvline(x=a, color='gray', linestyle='--', alpha=0.7)
+plt.axvline(x=b, color='gray', linestyle='--', alpha=0.7)
+plt.grid(True, which='both', linestyle='--', linewidth=0.5)
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+#Dibuixem les gràfiques i calculem els subintervals
+
+print()
+print("-------TASCA 6-------")
+aprox_1 = SimpsonAdaptativaModificat(f, a, b, 1e-3)
+abscisses.append(b)
+abscisses.sort()
+im = []
+for i in range(len(abscisses)):
+    im.append(f(abscisses[i]))
+plt.plot(abscisses,im,'-')
+plt.title('Discretització obtinguda amb precisió de 10^-3')
+print('Subintervals necessaris amb Simpson Adaptatiu per obtenir error < 10^-3:',len(abscisses)-1)
+plt.show()
+
+abscisses = []
+im = []  
+aprox_2 = SimpsonAdaptativaModificat(f, a, b, 1e-6)
+abscisses.append(b)
+abscisses.sort()
+for i in range(len(abscisses)):
+    im.append(f(abscisses[i]))
+plt.plot(abscisses,im,'-')
+plt.title('Discretització obtinguda amb precisió de 10^-6')
+print('Subintervals necessaris amb Simpson Adaptatiu per obtenir error < 10^-6:',len(abscisses)-1)
+plt.show()
 

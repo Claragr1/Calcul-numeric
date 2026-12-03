@@ -54,7 +54,7 @@ plt.show()
 evals_trapezi = m + 1
 log_evals_trapezi = np.log10(evals_trapezi)
 
-evals_simpson = 2 * m + 1
+evals_simpson = 2*m + 1
 log_evals_simpson = np.log10(evals_simpson)
 
 all_evals = np.sort(np.unique(np.concatenate((evals_trapezi, evals_simpson))))
@@ -96,7 +96,9 @@ print("-------TASCA 2-------")
 errTrap = np.abs(I_exacte[0] - TrapeziCompost(f, a, b, m1))
 errSimp = np.abs(I_exacte[0] - SimpsonCompost(f, a, b, m2))
 print("Error (Trapezi) amb", m1, "intervals:", errTrap)
+print(TrapeziCompost(f, a, b, m1))
 print("Error (Simpson) amb", m2, "intervals:", errSimp)
+print(SimpsonCompost(f, a, b, m2))
 
 #Tasca 3
 
@@ -165,25 +167,25 @@ plt.show()
 
 print()
 print("-------TASCA 6-------")
-aprox_1 = SimpsonAdaptativaModificat(f, a, b, 1e-3)
+aprox_1 = SimpsonAdaptativaModificat(f, a, b, 0.5e-3)
 abscisses.append(b)
 abscisses.sort()
 im = []
 for i in range(len(abscisses)):
     im.append(f(abscisses[i]))
-plt.plot(abscisses,im,'-')
+plt.plot(abscisses,im,'o-')
 plt.title('Discretització obtinguda amb precisió de 10^-3')
 print('Subintervals necessaris amb Simpson Adaptatiu per obtenir error < 10^-3:',len(abscisses)-1)
 plt.show()
 
 abscisses = []
 im = []  
-aprox_2 = SimpsonAdaptativaModificat(f, a, b, 1e-6)
+aprox_2 = SimpsonAdaptativaModificat(f, a, b, 0.5e-6)
 abscisses.append(b)
 abscisses.sort()
 for i in range(len(abscisses)):
     im.append(f(abscisses[i]))
-plt.plot(abscisses,im,'-')
+plt.plot(abscisses,im,'o-')
 plt.title('Discretització obtinguda amb precisió de 10^-6')
 print('Subintervals necessaris amb Simpson Adaptatiu per obtenir error < 10^-6:',len(abscisses)-1)
 plt.show()

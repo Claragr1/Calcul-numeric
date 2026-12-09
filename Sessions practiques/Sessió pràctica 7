@@ -1,0 +1,64 @@
+import matplotlib.pyplot as plt
+import numpy as np
+
+#Tasca 1
+
+def f(x, y):
+    return np.array([y[1], -y[0]])
+
+alpha = np.array([0.0, 1.0])
+a = 0
+b = 2
+m = 100 #numero de intervals
+
+def Euler_endavant(f, alpha, a, b, m):
+    h = (b - a)/m
+    x = np.linspace(a, b, m + 1)
+    y = np.zeros((m + 1, len(alpha)))
+    y[a] = alpha
+
+    for i in range(m):
+        y[i + 1] = y[i] + h * f(x[i], y[i])
+
+    return x, y
+
+# Solución con Euler hacia adelante
+x_euler, y_euler = Euler_endavant(f, alpha, a, b, m)
+
+# Solución analítica
+x_exact = np.linspace(a, b, 400)
+y1_exact = np.sin(x_exact)  # y_1(x) = sin(x)
+y2_exact = np.cos(x_exact)  # y_2(x) = cos(x)
+
+#y(1) és la funció solució i y(2) és la derivada de y(1)
+plt.plot(x_euler, y_euler[:, 0], "--", marker="o", markersize=3, label=f"Euler endavant ($m={m}$ intervals, y(1))")
+plt.plot(x_euler, y_euler[:, 1], "--", marker="o", markersize=3, label=f"Euler endavant ($m={m}$ intervals, y(2))")
+plt.plot(x_exact, y1_exact, label="sin(x)", linewidth=0.5)
+plt.title("Euler endavant")
+plt.xlabel("$x$")
+plt.ylabel("$y(x)$")
+plt.grid(True, linestyle=":", alpha=0.7)
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+#Tasca 2
+m_evals = [10, 20, 40, 80, 160, 320, 640]
+errors = []
+
+for m_val in m_evals:
+  x_sol, y_sol = Euler_endavant(f, alpha, a, b, m_val)
+  err = np.abs(y_sol[-1, 0] - np.sin(2))  # error en x = 2
+  errors.append(err)
+
+log_errors = np.log10(errors)
+log_evals = np.log10(m_evals)
+
+plt.plot(log_evals, log_errors, "o-", linewidth=2, label="Error en $x=2$")
+plt.title("Error Euler endavant en x = 2 amb increment d'evaluacions")
+plt.xlabel(r"$\log_{10}(\text{Número d'avaluacions de la funció})$")
+plt.ylabel(r"$\log_{10}(\text{Error en } x=2)$")
+plt.grid(True, linestyle=":", alpha=0.7)
+plt.legend()
+plt.tight_layout()
+plt.show()

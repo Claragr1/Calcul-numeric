@@ -62,3 +62,12 @@ plt.grid(True, linestyle=":", alpha=0.7)
 plt.legend()
 plt.tight_layout()
 plt.show()
+
+#Tasca 3
+
+x_sol, y_sol = Euler_endavant(f, alpha, a, b, 100)
+x_200, y_200 = Euler_endavant(f, alpha, a, b, 200)
+E = np.abs(y_sol[-1, 0] - y_200[-1, 0])
+E_rel = E/np.abs(y_200[-1, 0])
+print("L'error relatiu és", E_rel)
+#Tindra una xifra significativa correcte.

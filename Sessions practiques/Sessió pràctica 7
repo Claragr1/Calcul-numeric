@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+from scipy.optimize import fsolve
 import numpy as np
 
 #Tasca 1
@@ -33,7 +34,7 @@ y2_exact = np.cos(x_exact)  # y_2(x) = cos(x)
 #y(1) és la funció solució i y(2) és la derivada de y(1)
 plt.plot(x_euler, y_euler[:, 0], "--", marker="o", markersize=3, label=f"Euler endavant ($m={m}$ intervals, y(1))")
 plt.plot(x_euler, y_euler[:, 1], "--", marker="o", markersize=3, label=f"Euler endavant ($m={m}$ intervals, y(2))")
-plt.plot(x_exact, y1_exact, label="sin(x)", linewidth=0.5)
+plt.plot(x_exact, y1_exact, color = "black", label="sin(x)", linewidth=1)
 plt.title("Euler endavant")
 plt.xlabel("$x$")
 plt.ylabel("$y(x)$")
@@ -54,8 +55,8 @@ for m_val in m_evals:
 log_errors = np.log10(errors)
 log_evals = np.log10(m_evals)
 
-plt.plot(log_evals, log_errors, "o-", linewidth=2, label="Error en $x=2$")
-plt.title("Error Euler endavant en x = 2 amb increment d'evaluacions")
+plt.plot(log_evals, log_errors, "o-", linewidth=2, label="Euler endavant")
+plt.title("Gràfica de convergència Euler endavant en x = 2")
 plt.xlabel(r"$\log_{10}(\text{Número d'avaluacions de la funció})$")
 plt.ylabel(r"$\log_{10}(\text{Error en } x=2)$")
 plt.grid(True, linestyle=":", alpha=0.7)
@@ -64,10 +65,121 @@ plt.tight_layout()
 plt.show()
 
 #Tasca 3
-
 x_sol, y_sol = Euler_endavant(f, alpha, a, b, 100)
 x_200, y_200 = Euler_endavant(f, alpha, a, b, 200)
 E = np.abs(y_sol[-1, 0] - y_200[-1, 0])
 E_rel = E/np.abs(y_200[-1, 0])
 print("L'error relatiu és", E_rel)
 #Tindra una xifra significativa correcte.
+
+#Tasca 4
+m = 101
+E_rel = np.inf
+while (E_rel > 0.5e-2):
+    x_sol, y_sol = Euler_endavant(f, alpha, a, b, m)
+    x_2m, y_2m = Euler_endavant(f, alpha, a, b, 2*m)
+    E = np.abs(y_sol[-1, 0] - y_2m[-1, 0])
+    E_rel = E/np.abs(y_2m[-1, 0])
+    m *= 2
+
+m //= 2
+
+while (E_rel > 0.5e-2):
+    x_sol, y_sol = Euler_endavant(f, alpha, a, b, m)
+    x_2m, y_2m = Euler_endavant(f, alpha, a, b, 2*m)
+    E = np.abs(y_sol[-1, 0] - y_2m[-1, 0])
+    E_rel = E/np.abs(y_2m[-1, 0])
+    m += 1
+
+x_sol, y_sol = Euler_endavant(f, alpha, a, b, m)
+x_2m, y_2m = Euler_endavant(f, alpha, a, b, 2*m)
+E = np.abs(y_sol[-1, 0] - y_2m[-1, 0])
+E_rel = E/np.abs(y_2m[-1, 0])
+    
+print("Per tenir dues xifres significatives la m hauria de ser", m, "i tindria un error de", E_rel)
+
+#Tasca 5
+def RK4(f, alpha, a, b, m):
+    h = (b - a)/m
+    x = np.linspace(a, b, m + 1)
+    y = np.zeros((m + 1, len(alpha)))
+    y[0] = alpha
+
+    for i in range(m):
+        k1 = f(x[i], y[i])
+        k2 = f(x[i] + h/2, y[i] + (h/2)*k1)
+        k3 = f(x[i] + h/2, y[i] + h/2*k2)
+        k4 = f(x[i] + h, y[i] + h*k3)
+        y[i + 1] = y[i] + (h/6) * (k1 + 2*k2 + 2*k3 + k4)
+
+    return x, y
+
+#Tasca 6
+def Euler_enrera(f, alpha, a, b, m):
+    h = (b - a)/m
+    x = np.linspace(a, b, m + 1)
+    y = np.zeros((m + 1, len(alpha)))
+    y[0] = alpha
+
+    for i in range(m):
+        def g(y_next):
+            return y[i] + h*f(x[i + 1], y_next) - y_next
+        y[i + 1] = fsolve(g, y[i])
+    return x, y
+
+#Tasca 7
+m_evals = [10, 20, 40, 80, 160, 320, 640]
+evals_rk4 = []
+errors_euler_endavant = []
+errors_euler_enrera = []
+errors_rk4 = []
+
+for m_val in m_evals:
+  x_sol, y_sol = Euler_endavant(f, alpha, a, b, m_val)
+  err_endavant = np.abs(y_sol[-1, 0] - np.sin(2))  # error en x = 2
+  errors_euler_endavant.append(err_endavant)
+  x_sol_1, y_sol_1 = Euler_enrera(f, alpha, a, b, m_val)
+  err_enrera = np.abs(y_sol_1[-1, 0] - np.sin(2))  # error en x = 2
+  errors_euler_enrera.append(err_enrera)
+  x_sol_2, y_sol_2 = RK4(f, alpha, a, b, m_val)
+  err_rk4 = np.abs(y_sol_2[-1, 0] - np.sin(2))  # error en x = 2
+  errors_rk4.append(err_rk4)
+  evals_rk4.append(4 * m_val)
+
+log_errors_endavant = np.log10(errors_euler_endavant)
+log_errors_enrera = np.log10(errors_euler_enrera)
+log_errors_rk4 = np.log10(errors_rk4)
+log_evals = np.log10(m_evals)
+log_evals_rk4 = np.log10(evals_rk4)
+
+plt.plot(log_evals, log_errors_endavant, "o-", linewidth=2, label="Euler endavant")
+plt.plot(log_evals, log_errors_enrera, "o-", linewidth=2, label="Euler enrera")
+plt.plot(log_evals_rk4, log_errors_rk4, "o-", linewidth=2, label="RK4")
+plt.title("Gràfica de convergència en x = 2")
+plt.xlabel(r"$\log_{10}(\text{Número d'avaluacions de la funció})$")
+plt.ylabel(r"$\log_{10}(\text{Error en } x=2)$")
+plt.grid(True, linestyle=":", alpha=0.7)
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+plt.plot(log_evals, log_errors_endavant, "o-", linewidth=2, label="Euler endavant")
+plt.plot(log_evals, log_errors_enrera, "o-", linewidth=2, label="Euler enrera")
+plt.plot(log_evals, log_errors_rk4, "o-", linewidth=2, label="RK4")
+plt.title("Gràfica de convergència en x = 2")
+plt.xlabel(r"$\log_{10}(\text{m})$")
+plt.ylabel(r"$\log_{10}(\text{Error en } x=2)$")
+plt.grid(True, linestyle=":", alpha=0.7)
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+'''
+Sí, s'observa el comportament esperat: tant Euler endavant com Euler enrera 
+presenten convergència d'ordre 1 (rectes amb pendent proper a $-1$ en escala log-log),
+mentre que RK4 mostra convergència d'ordre 4 (pendent proper a $-4$, reduint 
+l'error molt més ràpidament a mesura que augmenten les avaluacions de f).   
+Tot i que RK4 necessita 4 avaluacions de f per cada pas (mentre que Euler 
+endavant en fa 1 per pas), el seu error cau tan de pressa que resulta molt més 
+eficient per assolir precisions altes.
+''' 

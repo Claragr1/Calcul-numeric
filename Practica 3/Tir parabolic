@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt 
 import scipy.integrate
+from scipy.optimize import newton
 
 R = 0.00132
 
@@ -49,7 +50,7 @@ x_rk4, y_rk4 = RK4(f, alpha, a, b, 20)
 
 plt.plot(y_euler[:, 0], y_euler[:, 1], "--", marker="o", markersize=3, label="Euler endavant")
 plt.plot(y_rk4[:, 0], y_rk4[:, 1], "--", marker="o", markersize=3, label="RK4")
-plt.title("Trayectoria del proyectil")
+plt.title("Trayectoria del projectil")
 plt.xlabel("$x$")
 plt.ylabel("$y(x)$")
 plt.grid(True, linestyle=":", alpha=0.7)
@@ -58,8 +59,8 @@ plt.tight_layout()
 plt.show()
 
 print("\n----------APARTAT 1----------\n")
-print("La posició del proyectil als 10 segons amb Euler és de:", y_euler[-1, :2])
-print("La posició del proyectil als 10 segons amb RK4 és de:", y_rk4[-1, :2])
+print("La posició del projectil als 10 segons amb Euler és de:", y_euler[-1, :2])
+print("La posició del projectil als 10 segons amb RK4 és de:", y_rk4[-1, :2])
 
 #Tasca 2
 x_euler, y_euler = Euler_endavant(f, alpha, a, b, 200)
@@ -125,3 +126,52 @@ plt.tight_layout()
 plt.show()
 
 #Tasca 4
+RK45 = scipy.integrate.solve_ivp(f, [0,10], alpha)
+x_euler, y_euler = Euler_endavant(f, alpha, a, b, 50)
+x_rk4, y_rk4 = RK4(f, alpha, a, b, 13)
+print("\n----------APARTAT 4----------\n")
+print("Posició del projectil als 10 segons amb solve.ivp (RK45) és de:", RK45.y[:2, -1])
+print("La funció solve.ivp (RK45) ha avaluat la funció", RK45.nfev, "vegades")
+print("Posició del projectil als 10 segons amb Euler endavant és de:", y_euler[-1,:2])
+print("La funció Euler endavant ha avaluat la funció m = 50 vegades")
+print("Posició del projectil als 10 segons amb RK4 és de:", y_rk4[-1,:2])
+print("La funció RK4 ha avaluat la funció 4*m = 52 vegades")
+
+#Tasca 5
+def impacte_terra(t, u):
+    return u[1]
+
+impacte_terra.terminal = True
+impacte_terra.direction = -1
+
+sol_impacte = scipy.integrate.solve_ivp(f, [0, 20], alpha, events = impacte_terra)
+t_impacte = sol_impacte.t_events[0][0]
+x_impacte = sol_impacte.y_events[0][0, 0]
+y_impacte = sol_impacte.y_events[0][0, 1]
+
+print("\n----------APARTAT 5----------\n")
+print("Instant en el que el projectil toca el terra:", t_impacte, "segons")
+print("Posició x en el que el projectil toca el terra:", x_impacte)
+print("Posició y en el que el projectil toca el terra:", y_impacte)
+
+#Tasca 6
+def distancia(theta):
+    alpha = np.array([0.0, 0.0, 100*np.cos(theta), 100*np.sin(theta)])
+    impacte_terra.terminal = True
+    impacte_terra.direction = -1
+    sol_impacte = scipy.integrate.solve_ivp(f, [0, 30], alpha, events = impacte_terra)
+    x_impacte = sol_impacte.y_events[0][0, 0]
+    return x_impacte - 500
+
+theta = newton(distancia, np.pi/4)
+alpha_theta = np.array([0.0, 0.0, 100*np.cos(theta), 100*np.sin(theta)])
+sol_impacte = scipy.integrate.solve_ivp(f, [0, 20], alpha_theta, events = impacte_terra)
+t_impacte = sol_impacte.t_events[0][0]
+x_impacte = sol_impacte.y_events[0][0, 0]
+y_impacte = sol_impacte.y_events[0][0, 1]
+
+print("\n----------APARTAT 6----------\n")
+print("L'angle amb el que haurem de tirar el projectil per arribar als 500 metres serà de:", theta)
+print("El projectil impactarà al segon:", t_impacte)
+print("Posició x en el que el projectil toca el terra:", x_impacte)
+print("Posició y en el que el projectil toca el terra:", y_impacte)

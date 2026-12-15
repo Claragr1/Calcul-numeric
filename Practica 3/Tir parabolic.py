@@ -50,7 +50,7 @@ x_rk4, y_rk4 = RK4(f, alpha, a, b, 20)
 
 plt.plot(y_euler[:, 0], y_euler[:, 1], "--", marker="o", markersize=3, label="Euler endavant")
 plt.plot(y_rk4[:, 0], y_rk4[:, 1], "--", marker="o", markersize=3, label="RK4")
-plt.title("Trayectoria del projectil")
+plt.title("Trajectoria del projectil")
 plt.xlabel("$x$")
 plt.ylabel("$y(x)$")
 plt.grid(True, linestyle=":", alpha=0.7)

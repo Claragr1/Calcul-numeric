@@ -1,0 +1,125 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[catalan]{babel}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{booktabs}
+\usepackage{float}
+
+\title{Tir Parabòlic}
+\author{Clara Gómez Rubio}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+\newpage
+\textbf{1. Resol l'EDO mitjançant el mètode d'Euler i mitjançant un mètode Runge-Kutta explícit de quart ordre (RK4). Representa la trajectòria del projectil durant 10 segons. Si fas servir $m = 20$ intervals, quina és la posició del projectil als 10 segons?}
+
+\vspace{\baselineskip}
+Utilitzem les funcions següents d'Euler i Runge-Kutta per resoldre l'exercici:
+
+\begin{verbatim}
+def Euler_endavant(f, alpha, a, b, m):
+    h = (b - a)/m
+    x = np.linspace(a, b, m + 1)
+    y = np.zeros((m + 1, len(alpha)))
+    y[0] = alpha
+
+    for i in range(m):
+        y[i + 1] = y[i] + h * f(x[i], y[i])
+
+    return x, y
+
+def RK4(f, alpha, a, b, m):
+    h = (b - a)/m
+    x = np.linspace(a, b, m + 1)
+    y = np.zeros((m + 1, len(alpha)))
+    y[0] = alpha
+
+    for i in range(m):
+        k1 = f(x[i], y[i])
+        k2 = f(x[i] + h/2, y[i] + (h/2)*k1)
+        k3 = f(x[i] + h/2, y[i] + h/2*k2)
+        k4 = f(x[i] + h, y[i] + h*k3)
+        y[i + 1] = y[i] + (h/6) * (k1 + 2*k2 + 2*k3 + k4)
+
+    return x, y
+\end{verbatim}
+
+Amb m = 20, obtenim aquesta trajectòria del projectil amb els dos mètodes:
+
+\begin{center}
+    \includegraphics[width=0.65\textwidth]{trajectoria_projectil.png}
+\end{center}
+Amb m = 20, obtenim que la posició del projectil als 10 segons és:
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|}
+    \hline
+         Euler & RK4 \\
+         \hline
+         \texttt{[476.82655798, 93.85236703]} & \texttt{[475.65363565, 80.62676702]} \\
+         \hline
+    \end{tabular}
+    \label{tab:placeholder}
+\end{table}
+
+\textbf{2. Estima l’error de les aproximacions. Quantes xifres significatives correctes te l’aproximació obtinguda amb m = 200? Justifica la teva resposta.}
+
+\vspace{\baselineskip}
+Seguint la fórmula obtenim que l'error relatiu per m = 200 és:
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|}
+    \hline
+         Euler & RK4 \\
+         \hline
+         \texttt{0.0013741836853014106} & \texttt{7.035737205601501e-11} \\
+         \hline
+    \end{tabular}
+    \label{tab:placeholder}
+\end{table}
+
+Per Euler podem veure que l'error 0.0013741836853014106 < 0.5 × $10^-2$, i per tant, tindrem dues xifres significatives correctes per Euler.
+Per RK4 podem veure que l'error 7.035737205601501 × $10^-11$ < 0.5 × $10^-9$, i per tant, tindrem nou xifres significatives correctes per RK4.
+
+\vspace{\baselineskip}
+\textbf{3. Dibuixa una gràfica de convergència amb l’evolució de l’error dels dos mètodes en funció del número d’avaluacions de la funció. S’observa el comportament esperat? Justifica la teva resposta.}
+
+\vspace{\baselineskip}
+Si fem la gràfica en funció del logaritme de les diferents m, obtenim la gràfica següent:
+
+\begin{center}
+    \includegraphics[width=0.9\textwidth]{gràfica_m.png}
+\end{center}
+
+\newpage
+I si la fem en funció del logaritme de les avaluacions de la funció f de cada mètode obtenim: 
+
+\begin{center}
+    \includegraphics[width=0.9\textwidth]{grafica_avaluacionsf.png}
+\end{center}
+
+Com podem veure, hem obtingut els resultats esperats. Podem notar que Runge-Kutta convergeix molt més ràpidament que Euler endavant, però també fa més avaluacions (en concret, per a la mateixa m, Euler fa m avaluacions i RK4 4*m). També podem veure que Euler convergeix amb una pendent de 1 i RK4 amb una pendent de 4.
+
+\vspace{\baselineskip}
+\textbf{4. La funció \texttt{scipy.integrate.solve\_ivp} permet resoldre un problema de valor incial. Fes-la servir per trobar la solució del problema proposat mitjançant el mètode de pas variable RK45. Compara la solució obtinguda amb la dels mètodes d'Euler i RK4 (cost computacional i precisió).}
+
+Utilitzant la funció \texttt{scipy.integrate.solve\_ivp} amb la funció \texttt{n.fev}, obtenim que el mètode RK45 fa un total de 50 avaluacions, per la tolerància predeterminada. Per comparar-les, fem que Euler i RK4 facin un nombre similar de avaluacions de la funció.
+
+#Estoy trabajando por aqui
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|}
+    \hline
+         Euler & RK4 \\
+         \hline
+         \texttt{0.0013741836853014106} & \texttt{7.035737205601501e-11} \\
+         \hline
+    \end{tabular}
+    \label{tab:placeholder}
+\end{table}
+
+\end{document}

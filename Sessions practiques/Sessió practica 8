@@ -1,0 +1,120 @@
+import numpy as np
+from scipy.sparse import diags
+import matplotlib.pyplot as plt
+
+def buildSystem(a, b, nOfIntervals, nu, BCvalue_a, BCvalue_b):
+    Dx = (b - a) / nOfIntervals
+    dm = nOfIntervals - 1
+    A = (nu/Dx**2) * diags([1, -2, 1], [-1, 0, 1], shape=(dm,dm)).toarray()
+    F = np.zeros(dm)
+    F[0] = nu * BCvalue_a / Dx**2
+    F[-1] = nu * BCvalue_b / Dx ** 2
+    return A, F
+
+
+def fwEuler(A, F, U0, T, nOfTimeSteps, BCvalue_a, BCvalue_b):
+    dm = len(U0)
+    U = np.zeros((dm, nOfTimeSteps+1))
+    U[:, 0] = U0
+    U[0, :] = BCvalue_a
+    U[-1, :] = BCvalue_b
+    ind = np.arange(1, dm-1)
+    Dt = T / nOfTimeSteps
+    for n in range(nOfTimeSteps):
+        Un = U[ind, n]
+        U[ind, n+1] = Un + Dt*(A@Un + F)
+    return U
+
+def initialCondition(x):
+    return 2 * np.sin(np.pi*x)
+
+a = 0.0
+b = 1.0
+
+nu = 1
+ua = ub = 0
+nOfIntervals = 10
+nOfTimeSteps = 40
+finalT = 0.1
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_fw = fwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+# U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+#calculem el coeficient d'estabilitat                                                 
+Dt = finalT / nOfTimeSteps                                                            
+Dx = (b-a)/nOfIntervals                                                               
+r = (nu * Dt)/(Dx**2)
+
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler endavant $\\nu={nu}$ (coef. estabilitat) $r={r}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_fw)                                                                     
+plt.show()   
+
+# Discretitzem l'espai en M = 10 intervals (Delta x = (1-0) / 10 = 0.1) i el 
+# temps en N = 40 passos (Delta t = 0.1 / 40 = 0.0025).
+
+# El mètode d'Euler endavant (explícit) en diferències finites té una condició 
+# d'estabilitat estricta que depèn del nombre de Courant-Friedrichs-Lewy (CFL) 
+# de difusió, denotat com r:
+#     r = (v * Delta t) / Delta x^2} <= (1/2)
+#
+# Calculem r per a aquest cas:
+#     r = (1 * 0.0025) / (0.1^2) = 0.0025 / 0.01 = 0.25
+#    
+# Com que 0.25 <= 0.5, el mètode és perfectament estable i s'obté un resultat 
+# raonable. La campana de calor inicial es dissipa de manera suau i simètrica 
+# cap a zero.
+
+#Tasca 2
+#Ho fem amb nu = 4
+nu = 4
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_fw = fwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+# U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+#calculem el coeficient d'estabilitat                                                 
+Dt = finalT / nOfTimeSteps                                                            
+Dx = (b-a)/nOfIntervals                                                               
+r = (nu * Dt)/(Dx**2)
+
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler endavant $\\nu={nu}$ (coef. estabilitat) $r={r}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_fw)                                                                     
+plt.show() 
+
+#Ho fem amb nu = 0.25
+nu = 0.25
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_fw = fwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+# U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+#calculem el coeficient d'estabilitat                                                 
+Dt = finalT / nOfTimeSteps                                                            
+Dx = (b-a)/nOfIntervals                                                               
+r = (nu * Dt)/(Dx**2)
+
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler endavant $\\nu={nu}$ (coef. estabilitat) $r={r}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_fw)                                                                     
+plt.show() 

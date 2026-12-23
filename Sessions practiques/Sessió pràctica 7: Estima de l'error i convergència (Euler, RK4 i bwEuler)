@@ -16,7 +16,7 @@ def Euler_endavant(f, alpha, a, b, m):
     h = (b - a)/m
     x = np.linspace(a, b, m + 1)
     y = np.zeros((m + 1, len(alpha)))
-    y[a] = alpha
+    y[0] = alpha
 
     for i in range(m):
         y[i + 1] = y[i] + h * f(x[i], y[i])

@@ -127,15 +127,30 @@ plt.show()
 
 #Tasca 4
 RK45 = scipy.integrate.solve_ivp(f, [0,10], alpha)
+RK45_2 = scipy.integrate.solve_ivp(f, [0,10], alpha, atol = 1e-12, rtol = 1e-9)
+E_RK45 = np.linalg.norm(RK45.y[:2, -1] - RK45_2.y[:2, -1])
+E_rel_rk45 = E_euler/np.linalg.norm(RK45_2.y[:2, -1])
+
 x_euler, y_euler = Euler_endavant(f, alpha, a, b, 50)
-x_rk4, y_rk4 = RK4(f, alpha, a, b, 13)
+x_euler_2m, y_euler_2m = Euler_endavant(f, alpha, a, b, 100)
+E_euler = np.linalg.norm(y_euler[-1, :2] - y_euler_2m[-1, :2])
+E_rel_euler = E_euler/np.linalg.norm(y_euler_2m[-1, :2])
+
+x_rk4, y_rk4 = RK4(f, alpha, a, b, 12)
+x_rk4_2m, y_rk4_2m = RK4(f, alpha, a, b, 24)
+E_rk4 = np.linalg.norm(y_rk4[-1, :2] - y_rk4_2m[-1, :2])
+E_rel_rk4 = E_rk4/np.linalg.norm(y_rk4_2m[-1, :2])
+
 print("\n----------APARTAT 4----------\n")
 print("Posició del projectil als 10 segons amb solve.ivp (RK45) és de:", RK45.y[:2, -1])
 print("La funció solve.ivp (RK45) ha avaluat la funció", RK45.nfev, "vegades")
+print("L'error relatiu de RK45 és de", E_rel_rk45)
 print("Posició del projectil als 10 segons amb Euler endavant és de:", y_euler[-1,:2])
 print("La funció Euler endavant ha avaluat la funció m = 50 vegades")
+print("L'error relatiu de Euler és de", E_rel_euler)
 print("Posició del projectil als 10 segons amb RK4 és de:", y_rk4[-1,:2])
-print("La funció RK4 ha avaluat la funció 4*m = 52 vegades")
+print("La funció RK4 ha avaluat la funció 4*m = 48 vegades")
+print("L'error relatiu de RK4 és de", E_rel_rk4)
 
 #Tasca 5
 def impacte_terra(t, u):
@@ -171,6 +186,19 @@ x_impacte = sol_impacte.y_events[0][0, 0]
 y_impacte = sol_impacte.y_events[0][0, 1]
 
 print("\n----------APARTAT 6----------\n")
+print("L'angle amb el que haurem de tirar el projectil per arribar als 500 metres serà de:", theta)
+print("El projectil impactarà al segon:", t_impacte)
+print("Posició x en el que el projectil toca el terra:", x_impacte)
+print("Posició y en el que el projectil toca el terra:", y_impacte)
+
+theta = newton(distancia, np.pi/6)
+alpha_theta = np.array([0.0, 0.0, 100*np.cos(theta), 100*np.sin(theta)])
+sol_impacte = scipy.integrate.solve_ivp(f, [0, 20], alpha_theta, events = impacte_terra)
+t_impacte = sol_impacte.t_events[0][0]
+x_impacte = sol_impacte.y_events[0][0, 0]
+y_impacte = sol_impacte.y_events[0][0, 1]
+
+print()
 print("L'angle amb el que haurem de tirar el projectil per arribar als 500 metres serà de:", theta)
 print("El projectil impactarà al segon:", t_impacte)
 print("Posició x en el que el projectil toca el terra:", x_impacte)

@@ -1,5 +1,6 @@
 import numpy as np
 from scipy.sparse import diags
+from scipy.optimize import fsolve
 import matplotlib.pyplot as plt
 
 def buildSystem(a, b, nOfIntervals, nu, BCvalue_a, BCvalue_b):
@@ -57,20 +58,22 @@ plt.grid(True, which="both", ls="--")
 plt.plot(x, U_fw)                                                                     
 plt.show()   
 
-# Discretitzem l'espai en M = 10 intervals (Delta x = (1-0) / 10 = 0.1) i el 
-# temps en N = 40 passos (Delta t = 0.1 / 40 = 0.0025).
+'''
+Discretitzem l'espai en M = 10 intervals (Delta x = (1-0) / 10 = 0.1) i el 
+temps en N = 40 passos (Delta t = 0.1 / 40 = 0.0025).
 
-# El mètode d'Euler endavant (explícit) en diferències finites té una condició 
-# d'estabilitat estricta que depèn del nombre de Courant-Friedrichs-Lewy (CFL) 
-# de difusió, denotat com r:
-#     r = (v * Delta t) / Delta x^2} <= (1/2)
-#
-# Calculem r per a aquest cas:
-#     r = (1 * 0.0025) / (0.1^2) = 0.0025 / 0.01 = 0.25
-#    
-# Com que 0.25 <= 0.5, el mètode és perfectament estable i s'obté un resultat 
-# raonable. La campana de calor inicial es dissipa de manera suau i simètrica 
-# cap a zero.
+El mètode d'Euler endavant (explícit) en diferències finites té una condició 
+d'estabilitat estricta que depèn del nombre de Courant-Friedrichs-Lewy (CFL) 
+de difusió, denotat com r:
+     r = (v * Delta t) / Delta x^2} <= (1/2)
+
+Calculem r per a aquest cas:
+     r = (1 * 0.0025) / (0.1^2) = 0.0025 / 0.01 = 0.25
+    
+Com que 0.25 <= 0.5, el mètode és perfectament estable i s'obté un resultat 
+raonable. La campana de calor inicial es dissipa de manera suau i simètrica 
+cap a zero.
+'''
 
 #Tasca 2
 #Ho fem amb nu = 4
@@ -118,3 +121,902 @@ plt.title(f"Solucio Euler endavant $\\nu={nu}$ (coef. estabilitat) $r={r}$")
 plt.grid(True, which="both", ls="--")                                                 
 plt.plot(x, U_fw)                                                                     
 plt.show() 
+
+'''
+1. Material altament conductor (v = 4): 
+    La calor es transmet 4 vegades més ràpid. El factor d'estabilitat passa 
+    a ser r = (4 * 0.0025) / (0.1^2) = 1.0. Com que supera el 0.5, 
+    l'ordinador no pot processar tants canvis bruscos en passos de temps tan 
+    "grans" i la simulació explota (inestable), donant valors infinits o 
+    absurds.
+  
+2. Material aïllant (v = 0.25): 
+    La calor triga molt a moure's. El factor és r = 0.0625 <= 0.5. La 
+    simulació és totalment estable i veurem com, al cap de 0.1 segons, la 
+    temperatura gairebé no ha baixat en comparació amb l'exercici 1.
+'''
+
+#Tasca 3
+
+#finalT = 0.1
+
+nu = 1
+nOfIntervals = 10
+nOfTimeSteps = 10
+finalT = 0.1
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_fw = fwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+# U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+#calculem el coeficient d'estabilitat                                                 
+Dt = finalT / nOfTimeSteps                                                            
+Dx = (b-a)/nOfIntervals                                                               
+r = (nu * Dt)/(Dx**2)
+
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler endavant $\\nu={nu}$ $T={finalT}$ (coef. estabilitat) $r={r}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_fw)                                                                     
+plt.show()
+
+#finalT = 0.2
+finalT = 0.2
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_fw = fwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+# U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+#calculem el coeficient d'estabilitat                                                 
+Dt = finalT / nOfTimeSteps                                                            
+Dx = (b-a)/nOfIntervals                                                               
+r = (nu * Dt)/(Dx**2)
+
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler endavant $\\nu={nu}$ $T={finalT}$ (coef. estabilitat) $r={r}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_fw)                                                                     
+plt.show()
+
+#finalT = 0.4
+finalT = 0.4
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_fw = fwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+# U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+#calculem el coeficient d'estabilitat                                                 
+Dt = finalT / nOfTimeSteps                                                            
+Dx = (b-a)/nOfIntervals                                                               
+r = (nu * Dt)/(Dx**2)
+
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler endavant $\\nu={nu}$ $T={finalT}$ (coef. estabilitat) $r={r}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_fw)                                                                     
+plt.show()
+
+'''
+Recordem que el límit d'estabilitat per al mètode d'Euler endavant 
+en aquesta EDP és S <= 0.5, on S = (nu * Dt)/(Dx**2)
+
+En l'apartat 3 per T = 0.1, 0.2, 0.4 tenim S = 1, 2, 4 respectivament
+Com que en els 3 casos superem aquest llindar, el metode es inestable
+
+'''
+
+#Tasca 4
+
+nu = 1
+nOfIntervals = 20
+nOfTimeSteps = 80
+finalT = 0.1
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_fw = fwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+# U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+#calculem el coeficient d'estabilitat                                                 
+Dt = finalT / nOfTimeSteps                                                            
+Dx = (b-a)/nOfIntervals                                                               
+r = (nu * Dt)/(Dx**2)
+
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler endavant $\\nu={nu}$ $T={finalT}$ (coef. estabilitat) $r={r}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_fw)                                                                     
+plt.show()
+
+'''
+Per obtenir una r < 1/2, necessitarem un nOfTimeSteps mínim de 80.
+'''
+
+#Tasca 5
+
+#Sol per T = 0.5
+nu = 1
+nOfIntervals = 20
+nOfTimeSteps = 400
+finalT = 0.5
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_fw = fwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+# U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+#calculem el coeficient d'estabilitat                                                 
+Dt = finalT / nOfTimeSteps                                                            
+Dx = (b-a)/nOfIntervals                                                               
+r = (nu * Dt)/(Dx**2)
+
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler endavant $\\nu={nu}$ $T={finalT}$ (coef. estabilitat) $r={r}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_fw)                                                                     
+plt.show()
+
+#Sol per T = 1
+nu = 1
+nOfIntervals = 20
+nOfTimeSteps = 800
+finalT = 1
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_fw = fwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+# U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+#calculem el coeficient d'estabilitat                                                 
+Dt = finalT / nOfTimeSteps                                                            
+Dx = (b-a)/nOfIntervals                                                               
+r = (nu * Dt)/(Dx**2)
+
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler endavant $\\nu={nu}$ $T={finalT}$ (coef. estabilitat) $r={r}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_fw)                                                                     
+plt.show()
+
+#Sol per T = 2
+nu = 1
+nOfIntervals = 20
+nOfTimeSteps = 1600
+finalT = 2
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_fw = fwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+# U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+#calculem el coeficient d'estabilitat                                                 
+Dt = finalT / nOfTimeSteps                                                            
+Dx = (b-a)/nOfIntervals                                                               
+r = (nu * Dt)/(Dx**2)
+
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler endavant $\\nu={nu}$ $T={finalT}$ (coef. estabilitat) $r={r}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_fw)                                                                     
+plt.show()
+
+#Canviem les condicions inicials
+
+def initialCondition(x):
+    return 2 * np.sin(np.pi*x) + x
+
+ua = 0
+ub = 1
+
+#Sol per T = 0.1
+nu = 1
+nOfIntervals = 20
+nOfTimeSteps = 80
+finalT = 0.1
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_fw = fwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+# U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+#calculem el coeficient d'estabilitat                                                 
+Dt = finalT / nOfTimeSteps                                                            
+Dx = (b-a)/nOfIntervals                                                               
+r = (nu * Dt)/(Dx**2)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler endavant $\\nu={nu}$ $T={finalT}$ (coef. estabilitat) $r={r}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_fw)                                                                     
+plt.show()
+
+#Sol per T = 0.5
+nu = 1
+nOfIntervals = 20
+nOfTimeSteps = 400
+finalT = 0.5
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_fw = fwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+# U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+#calculem el coeficient d'estabilitat                                                 
+Dt = finalT / nOfTimeSteps                                                            
+Dx = (b-a)/nOfIntervals                                                               
+r = (nu * Dt)/(Dx**2)
+
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler endavant $\\nu={nu}$ $T={finalT}$ (coef. estabilitat) $r={r}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_fw)                                                                     
+plt.show()
+
+#Sol per T = 1
+nu = 1
+nOfIntervals = 20
+nOfTimeSteps = 800
+finalT = 1
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_fw = fwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+# U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+#calculem el coeficient d'estabilitat                                                 
+Dt = finalT / nOfTimeSteps                                                            
+Dx = (b-a)/nOfIntervals                                                               
+r = (nu * Dt)/(Dx**2)
+
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler endavant $\\nu={nu}$ $T={finalT}$ (coef. estabilitat) $r={r}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_fw)                                                                     
+plt.show()
+
+#Sol per T = 2
+nu = 1
+nOfIntervals = 20
+nOfTimeSteps = 1600
+finalT = 2
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_fw = fwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+# U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+#calculem el coeficient d'estabilitat                                                 
+Dt = finalT / nOfTimeSteps                                                            
+Dx = (b-a)/nOfIntervals                                                               
+r = (nu * Dt)/(Dx**2)
+
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler endavant $\\nu={nu}$ $T={finalT}$ (coef. estabilitat) $r={r}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_fw)                                                                     
+plt.show()
+
+'''
+la solució evoluciona cap a l'estat estacionari quan canvien les condicions de contorn.
+Com havíem previst, en lloc de desaparèixer cap a zero, la solució es va "recolzant" 
+sobre la línia recta que uneix u(0)= 0 i u(1)= 1.
+Aquest comportament és exactament l'esperat per a una equació de difusió.
+El terme del sinus $(\sin(\pi x))$ representa una pertorbació que es va dissipant 
+amb el temps, mentre que els valors fixos dels extrems forcen la solució final 
+a ser una línia recta.
+'''
+
+#Tasca 6
+
+def initialCondition(x):
+    return 2 * np.sin(np.pi*x)
+
+a = 0.0
+b = 1.0
+
+nu = 1
+ua = ub = 0
+nOfIntervals = 20
+finalT = 0.1
+
+Err_rel = 1
+
+while Err_rel > 0.5e-3:
+    Dx1 = (b-a)/nOfIntervals
+    Dx2 = (b-a)/(2*nOfIntervals)
+    Dt1 = (Dx1**2)/(2*nu)
+    Dt2 = (Dx2**2)/(2*nu)
+    steps1 = finalT/Dt1
+    steps2 = finalT/Dt2
+    nOfTimeSteps1 = round(steps1)
+    nOfTimeSteps2 = round(steps2)
+    A1, F1 = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+    A2, F2 = buildSystem(a, b, 2*nOfIntervals, nu, ua, ub)
+    x1 = np.linspace(a, b, nOfIntervals+1)
+    x2 = np.linspace(a, b, 2*nOfIntervals+1)
+    U0_1 = initialCondition(x1)
+    U0_2 = initialCondition(x2)
+    U_fw1 = fwEuler(A1, F1, U0_1, finalT, nOfTimeSteps1, ua, ub)
+    U_fw2 = fwEuler(A2, F2, U0_2, finalT, nOfTimeSteps2, ua, ub)
+
+    M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+    M2 = int(nOfIntervals)
+    u1 = U_fw1[M1, -1]
+    u2 = U_fw2[M2, -1]
+
+    Err_rel = np.abs(u2-u1)/np.abs(u2)
+    
+    if Err_rel > 0.5e-3:
+        nOfIntervals *= 2
+        
+        
+
+nOfIntervals = nOfIntervals//2
+Dx1 = (b-a)/nOfIntervals
+Dx2 = (b-a)/(2*nOfIntervals)
+Dt1 = (Dx1**2)/(2*nu)
+Dt2 = (Dx2**2)/(2*nu)
+steps1 = finalT/Dt1
+steps2 = finalT/Dt2
+nOfTimeSteps1 = round(steps1)
+nOfTimeSteps2 = round(steps2)
+A1, F1 = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+A2, F2 = buildSystem(a, b, 2*nOfIntervals, nu, ua, ub)
+x1 = np.linspace(a, b, nOfIntervals+1)
+x2 = np.linspace(a, b, 2*nOfIntervals+1)
+U0_1 = initialCondition(x1)
+U0_2 = initialCondition(x2)
+U_fw1 = fwEuler(A1, F1, U0_1, finalT, nOfTimeSteps1, ua, ub)
+U_fw2 = fwEuler(A2, F2, U0_2, finalT, nOfTimeSteps2, ua, ub)
+
+M1 = int(nOfIntervals/2) 
+M2 = int(nOfIntervals)
+u1 = U_fw1[M1, -1]
+u2 = U_fw2[M2, -1]
+
+Err_rel = np.abs(u2-u1)/np.abs(u2)
+
+while Err_rel > 0.5e-3:
+    Dx1 = (b-a)/nOfIntervals
+    Dx2 = (b-a)/(2*nOfIntervals)
+    Dt1 = (Dx1**2)/(2*nu)
+    Dt2 = (Dx2**2)/(2*nu)
+    steps1 = finalT/Dt1
+    steps2 = finalT/Dt2
+    nOfTimeSteps1 = round(steps1)
+    nOfTimeSteps2 = round(steps2)
+    A1, F1 = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+    A2, F2 = buildSystem(a, b, 2*nOfIntervals, nu, ua, ub)
+    x1 = np.linspace(a, b, nOfIntervals+1)
+    x2 = np.linspace(a, b, 2*nOfIntervals+1)
+    U0_1 = initialCondition(x1)
+    U0_2 = initialCondition(x2)
+    U_fw1 = fwEuler(A1, F1, U0_1, finalT, nOfTimeSteps1, ua, ub)
+    U_fw2 = fwEuler(A2, F2, U0_2, finalT, nOfTimeSteps2, ua, ub)
+
+    M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+    M2 = int(nOfIntervals)
+    u1 = U_fw1[M1, -1]
+    u2 = U_fw2[M2, -1]
+
+    Err_rel = np.abs(u2-u1)/np.abs(u2)
+    
+    if Err_rel > 0.5e-3:
+        nOfIntervals += 2
+
+print(f"per obtenir 3 xifres significatives necssitem {nOfIntervals} intervals")
+
+print(f"amb {round(steps1)} passos obtenim u[0.5, 0.1] = {u1}")
+print(f"l'error relatiu que obtenim es = {Err_rel}")
+
+'''
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U = fwEuler(A, F, U0, finalT, nOfTimeSteps1, ua, ub)
+print(U[nOfIntervals//2, -1])
+'''
+
+#Tasca 7
+
+'''
+Hem de resoldre el sistema:
+    [I - Dt*A]*u_next = u_n + Dt*F_next
+'''
+
+#Tasca 8
+
+def bwEuler(A, F, U0, T, nOfTimeSteps, BCvalue_a, BCvalue_b):
+    dm = len(U0)
+    U = np.zeros((dm, nOfTimeSteps+1))
+    U[:, 0] = U0
+    U[0, :] = BCvalue_a
+    U[-1, :] = BCvalue_b
+    ind = np.arange(1, dm-1)
+    n_int = len(ind)
+    Dt = T / nOfTimeSteps
+    M = np.eye(n_int) - Dt * A
+    for n in range(nOfTimeSteps):
+        Un = U[ind, n]
+        def g(U_next):
+            return M@U_next - Un - Dt*F
+        U[ind, n+1] = fsolve(g, Un)
+    return U
+
+#Tasca 9
+
+a = 0.0
+b = 1.0
+
+nu = 1
+ua = ub = 0
+nOfIntervals = 10
+nOfTimeSteps = 40
+finalT = 0.4
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_fw = fwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler endavant $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_fw)                                                                     
+plt.show() 
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show() 
+
+'''
+Com podem veure, amb fw_Euler surt una solució inestable i amb bw_Euler estable
+(Euler enrera sempre es estable)
+'''
+
+#Tasca 10
+
+finalT = 0.1
+
+#Ho fem amb nu = 0.25
+
+nu = 0.25
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+#Ho fem amb nu = 1
+
+nu = 1
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+#Ho fem amb nu = 4
+
+nu = 4
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+'''
+Com podem veure la solució és estable, ja que euler enrera sempre és estable.
+Com podem veure un nu més gran fa que la solució s'amortigüi més ràpid.
+'''
+
+#Tasca 11
+
+nu = 1
+
+#Amb 10 intervals
+
+nOfIntervals = 10
+
+#Amb 10 passos
+
+nOfTimeSteps = 10
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+u = U_bw[M1, -1]
+
+print()
+print(f"Amb {nOfTimeSteps} passos i {nOfIntervals} intervals obtenim u[0.5, 0.1] = {u}")
+
+#Amb 20 passos
+
+nOfTimeSteps = 20
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+u = U_bw[M1, -1]
+
+print()
+print(f"Amb {nOfTimeSteps} passos i {nOfIntervals} intervals obtenim u[0.5, 0.1] = {u}")
+
+#Amb 40 passos
+
+nOfTimeSteps = 40
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+u = U_bw[M1, -1]
+
+print()
+print(f"Amb {nOfTimeSteps} passos i {nOfIntervals} intervals obtenim u[0.5, 0.1] = {u}")
+
+#Amb 80 passos
+
+nOfTimeSteps = 80
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+u = U_bw[M1, -1]
+
+print()
+print(f"Amb {nOfTimeSteps} passos i {nOfIntervals} intervals obtenim u[0.5, 0.1] = {u}")
+
+#Amb 160 passos
+
+nOfTimeSteps = 160
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+u = U_bw[M1, -1]
+
+print()
+print(f"Amb {nOfTimeSteps} passos i {nOfIntervals} intervals obtenim u[0.5, 0.1] = {u}")
+
+#Amb 320 passos
+
+nOfTimeSteps = 320
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+u = U_bw[M1, -1]
+
+print()
+print(f"Amb {nOfTimeSteps} passos i {nOfIntervals} intervals obtenim u[0.5, 0.1] = {u}")
+
+#Amb 640 passos
+
+nOfTimeSteps = 640
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+u = U_bw[M1, -1]
+
+print()
+print(f"Amb {nOfTimeSteps} passos i {nOfIntervals} intervals obtenim u[0.5, 0.1] = {u}")
+
+#Amb 20 passos
+
+nOfTimeSteps = 20
+
+#Amb 10 intervals
+
+nOfIntervals = 10
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+u = U_bw[M1, -1]
+
+print()
+print(f"Amb {nOfTimeSteps} passos i {nOfIntervals} intervals obtenim u[0.5, 0.1] = {u}")
+
+#Amb 20 intervals
+
+nOfIntervals = 20
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+u = U_bw[M1, -1]
+
+print()
+print(f"Amb {nOfTimeSteps} passos i {nOfIntervals} intervals obtenim u[0.5, 0.1] = {u}")
+
+#Amb 40 intervals
+
+nOfIntervals = 40
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+u = U_bw[M1, -1]
+
+print()
+print(f"Amb {nOfTimeSteps} passos i {nOfIntervals} intervals obtenim u[0.5, 0.1] = {u}")
+
+#Amb 80 intervals
+
+nOfIntervals = 80
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+u = U_bw[M1, -1]
+
+print()
+print(f"Amb {nOfTimeSteps} passos i {nOfIntervals} intervals obtenim u[0.5, 0.1] = {u}")
+
+#Amb 160 intervals
+
+nOfIntervals = 160
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+u = U_bw[M1, -1]
+
+print()
+print(f"Amb {nOfTimeSteps} passos i {nOfIntervals} intervals obtenim u[0.5, 0.1] = {u}")
+
+#Amb 320 intervals
+
+nOfIntervals = 320
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+u = U_bw[M1, -1]
+
+print()
+print(f"Amb {nOfTimeSteps} passos i {nOfIntervals} intervals obtenim u[0.5, 0.1] = {u}")
+
+#Amb 640 intervals
+
+nOfIntervals = 640
+
+A, F = buildSystem(a, b, nOfIntervals, nu, ua, ub)
+x = np.linspace(a, b, nOfIntervals+1)
+U0 = initialCondition(x)
+U_bw = bwEuler(A, F, U0, finalT, nOfTimeSteps, ua, ub)
+
+plt.figure(figsize=(10, 6))                                                           
+plt.xlabel("posicio espaial x")                                                       
+plt.ylabel("solucio u(x, t)")                                                         
+plt.title(f"Solucio Euler enrera $\\nu={nu}$")          
+plt.grid(True, which="both", ls="--")                                                 
+plt.plot(x, U_bw)                                                                     
+plt.show()
+
+M1 = int(nOfIntervals/2) #dividim entre 2 perque ens demanen el punt 0.5 (punt mig entre a i b)
+u = U_bw[M1, -1]
+
+print()
+print(f"Amb {nOfTimeSteps} passos i {nOfIntervals} intervals obtenim u[0.5, 0.1] = {u}")
